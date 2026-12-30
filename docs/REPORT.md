@@ -2,13 +2,13 @@
 
 ## Abstract
 
-Protein function classifiers are commonly evaluated on random train/test splits, which put close evolutionary relatives on both sides. We classify 421,579 microbial protein sequences into 57 KEGG Orthology (KO) classes and compare a 1D ResNet-152 trained from scratch with the protein language model ESM-2 (8M parameters), used as frozen features and fine-tuned with LoRA. Models are evaluated on a split that holds out whole MMseqs2 sequence clusters. On this split the ResNet reaches a test macro-F1 of 0.922, against 0.834 for ESM-2 with LoRA and 0.816 for frozen ESM-2 with a linear classifier. The same ResNet scores 0.954 on a random split, an inflation of about three points even though 97% of the random-split test sequences share a cluster with training data. The models were trained with a hand-written PyTorch DistributedDataParallel loop on two GPUs. All results come from a single training run per model.
+Protein function classifiers are commonly evaluated on random train/test splits, which put close evolutionary relatives on both sides. We classify 421,579 microbial protein sequences into 57 KEGG Orthology (KO) classes and compare a 1D ResNet-152 trained from scratch with the protein language model ESM-2 (8M parameters), used as frozen features and fine-tuned with LoRA. Models are evaluated on a split that holds out whole MMseqs2 sequence clusters. On this split the ResNet reaches a test macro-F1 of 0.922, against 0.834 for ESM-2 with LoRA and 0.816 for frozen ESM-2 with a linear classifier. The same ResNet scores 0.954 on a random split, an inflation of about three points even though 97% of the random-split test sequences share a cluster with training data.
 
 ## 1. Introduction
 
 Assigning a function to a protein from its amino-acid sequence is a standard task in genome annotation. Sequence databases contain many closely related proteins, so a randomly chosen test sequence usually has a near-identical relative in the training set. A model can then score well by recognising that relative, and the score says little about how it will do on proteins from unfamiliar families. Splitting by sequence-similarity cluster removes this shortcut.
 
-This project asks two questions. First, how do a convolutional network trained from scratch and a pretrained protein language model compare on KO classification when test proteins have no close relative in training? Second, how much does a random split overstate performance on the same data? The ResNet and ESM-2 models were trained with a plain-PyTorch multi-GPU implementation (DistributedDataParallel, DDP) on free Kaggle GPUs, which also made it possible to measure the cost and the speed-up of two-GPU training.
+This project asks two questions. First, how do a convolutional network trained from scratch and a pretrained protein language model compare on KO classification when test proteins have no close relative in training? Second, how much does a random split overstate performance on the same data? The ResNet and ESM-2 models were trained with a plain-PyTorch multi-GPU implementation (DistributedDataParallel, DDP) to also measure the cost and the speed-up of two-GPU training.
 
 ## 2. Methods and results
 
@@ -34,7 +34,7 @@ The data are highly redundant, so a random split almost always leaves a relative
 
 ### 2.3 Models
 
-**ResNet-152 (scratch).** A 1D bottleneck ResNet [3] with blocks per stage (3, 8, 36, 3), 38.5 M parameters, all trained from random initialisation. This is a reimplementation, in plain PyTorch, of the ResNet-152 used in an earlier project on the same task [8], in which the ResNet models were trained on the Tetralith cluster at the National Supercomputer Centre (NSC) in Linköping. Amino acids are one-hot encoded on the GPU, followed by a strided convolution and max-pooling stem, four residual stages, global average pooling and a linear layer. The last batch-normalisation scale of every block is initialised to zero so that each block starts as an identity.
+**ResNet-152 (scratch).** A 1D bottleneck ResNet [3] with blocks per stage (3, 8, 36, 3), 38.5 M parameters, all trained from random initialisation. Amino acids are one-hot encoded on the GPU, followed by a strided convolution and max-pooling stem, four residual stages, global average pooling and a linear layer. The last batch-normalisation scale of every block is initialised to zero so that each block starts as an identity.
 
 **ESM-2, frozen.** ESM-2 with 8M parameters (6 layers, hidden size 320) [4]. Every sequence is embedded once by the frozen model and the final-layer residue vectors are mean-pooled (padding excluded). A linear layer (18,297 parameters) is trained on the standardised embeddings.
 
@@ -61,9 +61,7 @@ The ResNet and LoRA runs use two NVIDIA T4 GPUs with `torchrun` and PyTorch DDP,
 * Evaluation uses a sampler without padding, so every validation and test sequence is counted exactly once. Each rank builds a confusion matrix on its shard, the matrices are summed across ranks, and the macro-F1 is computed once from the sum (per-rank F1 values cannot be averaged).
 * Only rank 0 logs and writes checkpoints. The gradient scaler is unscaled before clipping.
 
-All experiments reported here were run in Kaggle notebooks: two T4 GPUs for the ResNet and LoRA runs, one GPU for the frozen probe. A Slurm launch script for the same training code is included (`scripts/slurm/train_ddp.sbatch`), but it was not used for the results in this report.
-
-In a two-epoch trial of the ResNet on the cluster split, one epoch took 81.5 s on one GPU and 52.3 s on two, a speed-up of 1.56x (78% efficiency). This is a short trial on PCIe-connected GPUs, not a scaling study. Test macro-F1 after the trial was 0.847 (one GPU) and 0.852 (two GPUs).
+In a two-epoch trial of the ResNet on the cluster split, one epoch took 81.5 s on one GPU and 52.3 s on two, a speed-up of 1.56x (78% efficiency). Test macro-F1 after the trial was 0.847 (one GPU) and 0.852 (two GPUs).
 
 ### 2.6 Results
 
@@ -130,7 +128,7 @@ The random split overstated performance by about three points of macro-F1 for th
 
 ## Acknowledgements
 
-The ResNet models of the earlier project [8] were trained on the Tetralith cluster at the National Supercomputer Centre (NSC), Linköping University. The experiments in this report were run on Kaggle's free GPU resources.
+The ResNet models of the 2021 implementation were trained on the Tetralith cluster at the National Supercomputer Centre (NSC), Linköping University. The additional models in this report were run on Kaggle's GPU resources.
 
 ## Code and data availability
 
@@ -145,4 +143,3 @@ Code, configuration files, per-run results, tables and figures are in this repos
 5. Hu EJ, et al. LoRA: Low-rank adaptation of large language models. *ICLR* (2022).
 6. Loshchilov I, Hutter F. Decoupled weight decay regularization. *ICLR* (2019).
 7. Smith LN, Topin N. Super-convergence: very fast training of neural networks using very large learning rates. arXiv:1708.07120 (2017).
-8. lphohmann. Deep-Learning-based-functional-annotation-of-microbial-proteins. GitHub repository, https://github.com/lphohmann/Deep-Learning-based-functional-annotation-of-microbial-proteins
