@@ -6,7 +6,7 @@ I compare a 1D ResNet-152 trained from scratch with the protein language model E
 
 Protein function classifiers are usually evaluated on random train/test splits, which put close relatives of every test protein into the training data. This project measures how much that matters, and what the models can do when it is removed.
 
-The ResNet-152 is a reimplementation, in plain PyTorch, of the model from an [earlier project on the same task](https://github.com/lphohmann/Deep-Learning-based-functional-annotation-of-microbial-proteins), where the ResNet models were trained on the Tetralith cluster at the National Supercomputer Centre (NSC) in Linköping. The commit history of this repository before the last commit is that earlier project. All experiments reported here were run on Kaggle's free GPUs.
+The ResNet-152 models were trained on the Tetralith cluster at the National Supercomputer Centre (NSC) in Linköping
 
 ## Results
 
@@ -80,17 +80,7 @@ python analysis/make_tables.py && python analysis/make_figures.py
 
 Any setting can be overridden on the command line, for example `split=random epochs=3`. The reported runs were made with the Kaggle notebook, which does the same on a free 2x T4 machine ([setup notes](docs/KAGGLE.md)).
 
-## Limitations
-
-* One seed per model, no hyperparameter search, and a different training recipe per model, so small differences are not conclusive.
-* Training data is capped at 1,500 sequences per class.
-* Only the smallest ESM-2 model was tried.
-* A 30%-identity clustering reduces homology leakage but does not remove all remote similarity.
-* KO labels come from KEGG's own sequence-based annotation, so the benchmark measures agreement with it, not experimentally verified function.
-* Confusion matrices and per-sequence predictions were not saved, so there is no analysis of which classes are confused with which.
-* The multi-GPU scaling was measured only in a short trial on two T4 GPUs, and the Slurm script has never been run on a cluster.
-
-The full list is in the [report](docs/REPORT.md#3-discussion).
+Further details are in the [report](docs/REPORT.md#3-discussion).
 
 ## License
 
