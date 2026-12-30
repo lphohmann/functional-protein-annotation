@@ -2,11 +2,11 @@
 
 Classifying microbial proteins into KEGG Orthology (KO) functional classes from their amino-acid sequence, and measuring how much of a good score is real.
 
-I compare a 1D ResNet-152 trained from scratch with the protein language model ESM-2 (8M parameters), used frozen and fine-tuned with LoRA. The evaluation uses a similarity-aware train/test split (MMseqs2 clusters), so test proteins have no close relative in the training data. Training is plain PyTorch with multi-GPU DistributedDataParallel (DDP), written without a training framework, and run on Kaggle's free 2x T4 GPUs.
+I compare a 1D ResNet-152 trained from scratch with the protein language model ESM-2 (8M parameters), used frozen and fine-tuned with LoRA. The evaluation uses a similarity-aware train/test split (MMseqs2 clusters), so test proteins have no close relative in the training data. Training is plain PyTorch with multi-GPU DistributedDataParallel (DDP).
 
 Protein function classifiers are usually evaluated on random train/test splits, which put close relatives of every test protein into the training data. This project measures how much that matters, and what the models can do when it is removed.
 
-The ResNet-152 models were trained on the Tetralith cluster at the National Supercomputer Centre (NSC) in Linköping
+The ResNet-152 models were trained on the Tetralith cluster at the National Supercomputer Centre (NSC) in Linköping.
 
 ## Results
 
