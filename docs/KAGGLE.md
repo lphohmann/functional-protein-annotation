@@ -6,7 +6,7 @@ so download results after every run.
 ## One-time setup
 1. Kaggle: verify your phone number (needed for GPU and internet).
 2. GitHub: Settings -> Developer settings -> Fine-grained tokens -> new token,
-   repository access = only `ko-bench`, permission **Contents: read-only**.
+   repository access = only `functional-protein-annotation`, permission **Contents: read-only**.
 3. Kaggle notebook -> Add-ons -> Secrets -> add secret `GH_TOKEN` with that token.
 4. Kaggle: New Dataset (private) named `ko-bench-data`, upload only `data/dataset.parquet`. It is mounted read-only at
    `/kaggle/input/datasets/<username>/ko-bench-data/` (check with `find /kaggle/input -name "*.parquet"`).

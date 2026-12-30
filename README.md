@@ -1,4 +1,4 @@
-# ko-bench
+# Functional protein annotation
 
 Classifying microbial proteins into KEGG Orthology (KO) functional classes from their amino-acid sequence, and measuring how much of a good score is real.
 
