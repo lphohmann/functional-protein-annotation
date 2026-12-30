@@ -1,0 +1,9 @@
+# Scratch 1D ResNet-152 baseline (plain PyTorch).
+name: resnet152_cluster
+split: cluster             # "cluster" (similarity-aware, the one we report) or "random"
+model: resnet1d
+resnet_layers: [3, 8, 36, 3]
+max_train_per_class: 1500  # keeps one epoch short on a free T4; remove for the full data
+epochs: 15
+global_batch_size: 256
+lr: 0.001

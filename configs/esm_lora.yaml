@@ -1,0 +1,9 @@
+# ESM-2 fine-tuned with LoRA adapters (backbone frozen, ~1-3% of weights trained).
+name: esm2_8m_lora_cluster
+split: cluster
+model: esm_lora
+esm_model: esm2_8m         # or esm2_35m
+max_train_per_class: 1500  # same data budget as the ResNet, for a fair comparison
+epochs: 5
+global_batch_size: 64
+lr: 0.0005                 # LoRA tolerates (and needs) a larger learning rate than full fine-tuning

@@ -1,0 +1,20 @@
+{
+  "n_records": 543233,
+  "n_valid_label": 543231,
+  "n_ko_before_filter": 137,
+  "n_ambiguous_sequences": 0,
+  "n_exact_duplicates_removed": 112819,
+  "n_classes": 57,
+  "n_sequences": 421579,
+  "class_size_min_median_max": [
+    510,
+    2313,
+    87350
+  ],
+  "length_median_p90_p99": [
+    209,
+    444,
+    917
+  ],
+  "fraction_longer_than_300": 0.27244952903251823
+}

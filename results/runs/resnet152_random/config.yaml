@@ -1,0 +1,27 @@
+amp: true
+class_weight_power: 0.5
+dataset: /kaggle/input/datasets/<kaggle-user>/ko-bench-data/dataset.parquet
+epochs: 15
+esm_model: esm2_8m
+global_batch_size: 256
+lora_alpha: 16
+lora_dropout: 0.05
+lora_r: 8
+lr: 0.001
+max_len: 300
+max_train_per_class: 1500
+max_train_steps: null
+model: resnet1d
+name: resnet152_random
+num_workers: 2
+out_dir: /kaggle/working/runs
+resnet_layers:
+- 3
+- 8
+- 36
+- 3
+resnet_width: 64
+seed: 0
+split: random
+sync_bn: false
+weight_decay: 0.01

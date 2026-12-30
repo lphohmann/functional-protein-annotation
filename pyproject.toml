@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "kobench"
+version = "0.1.0"
+description = "KEGG Orthology protein classification: scratch ResNet vs ESM-2, multi-GPU DDP"
+requires-python = ">=3.9"
+dependencies = [
+    "torch", "transformers", "peft", "scikit-learn", "pandas", "numpy",
+    "pyarrow", "tensorboard", "matplotlib", "pyyaml",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

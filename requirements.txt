@@ -1,0 +1,10 @@
+torch
+transformers
+peft
+scikit-learn
+pandas
+numpy
+pyarrow
+tensorboard
+matplotlib
+pyyaml

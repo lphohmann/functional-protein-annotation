@@ -1,0 +1,19 @@
+{
+  "n_sequences": 421579,
+  "n_clusters": 18682,
+  "largest_cluster": 7387,
+  "leakage_random_split": {
+    "val": 0.9704682385312396,
+    "test": 0.9718440153707482
+  },
+  "leakage_cluster_split": {
+    "val": 0.0,
+    "test": 0.0
+  },
+  "cluster_split_fractions": {
+    "train": 0.7709,
+    "test": 0.1158,
+    "val": 0.1133
+  },
+  "classes_missing_val_or_test_in_cluster_split": []
+}
