@@ -2,11 +2,26 @@
 
 Classifying microbial proteins into KEGG Orthology (KO) functional classes from their amino-acid sequence, and measuring how much of a good score is real.
 
-I compare a 1D ResNet-152 trained from scratch with the protein language model ESM-2 (8M parameters), used frozen and fine-tuned with LoRA. The evaluation uses a similarity-aware train/test split (MMseqs2 clusters), so test proteins have no close relative in the training data. Training is plain PyTorch with multi-GPU DistributedDataParallel (DDP).
+I compare a 1D ResNet-152 trained from scratch with the protein language model ESM-2 (8M parameters), used frozen and fine-tuned with LoRA. The evaluation uses a similarity-aware train/test split (MMseqs2 clusters), so test proteins have no close relative in the training data. Training is plain PyTorch with multi-GPU DistributedDataParallel (DDP), launched with `torchrun` either standalone or as a Slurm batch job.
 
 Protein function classifiers are usually evaluated on random train/test splits, which put close relatives of every test protein into the training data. This project measures how much that matters, and what the models can do when it is removed.
 
-The ResNet-152 models were trained on the Tetralith cluster at the National Supercomputer Centre (NSC) in Linköping.
+This is the second generation of the project. The original ResNet-152 was trained on the Tetralith cluster at the National Supercomputer Centre (NSC) in Linköping, as Slurm batch jobs on its T4 GPU nodes. This version adds the ESM-2 comparison and the leakage-aware evaluation, and replaces fastai with plain PyTorch and an explicit DDP implementation; `scripts/slurm/train_ddp.sbatch` runs that training as a Tetralith job. The four benchmark runs below were all made on Kaggle 2x T4 machines, so every model is compared on identical hardware.
+
+## Repository layout
+
+| Path | Contents |
+|---|---|
+| `src/kobench/` | data handling, ResNet and ESM models, the DDP-aware training loop, metrics |
+| `scripts/` | data preparation (cleaning, clustering, splits), frozen-ESM probe, a Slurm batch script for Tetralith (written for this version, not re-run there) |
+| `configs/` | one YAML file per model |
+| `notebooks/kaggle_run.ipynb` | the runner used on Kaggle; it only launches the scripts |
+| `analysis/` | tables and figures from the run results |
+| `results/` | data and split statistics, the result file of every run, tables, figures |
+| `tests/` | CPU tests |
+| `docs/` | [report](docs/REPORT.md), [code guide](docs/CODE_GUIDE.md), [Kaggle setup](docs/KAGGLE.md) |
+
+The [code guide](docs/CODE_GUIDE.md) describes what each file does.
 
 ## Results
 
@@ -19,40 +34,9 @@ Test macro-F1 on the cluster split (57 classes, at most 1,500 training sequences
 | ResNet-152, from scratch | 38.5 million | 15 | **0.922** | 0.951 |
 | ResNet-152, from scratch, *random* split | 38.5 million | 15 | 0.954 | 0.966 |
 
-![Test macro-F1 of the four runs](results/figures/comparison.png)
+The ResNet trained from scratch is ahead of both ESM-2 variants on unseen protein clusters, on 48 of the 57 classes and by most on the rare ones. I expected the pretrained model to win; ESM-2 8M is the smallest of its family, the LoRA run was short and still improving, and nothing was tuned, so this says little about larger models. LoRA is only marginally better than the frozen probe. The random split inflates macro-F1 by three points, less than the 97% shared-cluster rate had led me to expect. Every number is a single training run, so differences of one or two points are not established.
 
-What I take from this:
-
-* The ResNet trained from scratch is clearly ahead of both ESM-2 variants on unseen protein clusters. It is better on 48 of the 57 classes than the LoRA model, and the gap is largest for rare classes (mean F1 0.90 vs 0.78 for the 19 rarest classes). I expected the pretrained model to do better. ESM-2 8M is the smallest model of its family, the LoRA run was short and still improving, and nothing was tuned, so this says little about larger models.
-* LoRA is only slightly better than the frozen probe, and not consistently across classes.
-* A random split overstates performance, but by less than I had assumed: 0.954 against 0.922 for the same ResNet, even though 97% of the random-split test sequences have a relative in training. 51 of the 57 classes score lower on the cluster split.
-* Every number is a single training run. Differences of one or two points are not established. The report explains what the class-level confidence intervals do and do not cover.
-
-Methods, per-class results and the discussion are in the [report](docs/REPORT.md).
-
-## What the project covers
-
-* **Leakage-aware evaluation.** Exact duplicates are removed (21% of the records), sequences are clustered with MMseqs2 (30% identity, 80% coverage), and whole clusters are assigned to train, validation or test. The share of test sequences with a same-cluster training relative is measured for both splits (97.2% random, 0% cluster).
-* **Multi-GPU training from scratch.** `torchrun` + DDP with the details handled explicitly: sharded and re-shuffled data per epoch, a fixed global batch size so 1 and N GPUs optimise identically, evaluation that visits every sample exactly once, metrics from a summed confusion matrix, rank-0-only logging and checkpoints, mixed precision with a gradient scaler. A first 2-epoch trial measured 1.56x speed-up on two T4s (78% efficiency).
-* **Three model families behind one training script,** driven by small YAML configs with `key=value` overrides.
-* **Tests.** Nine CPU tests: metrics against scikit-learn, split integrity (no cluster in two splits), a model that must learn a synthetic task, and a two-process DDP run that checks every test sample is evaluated once.
-* **Analysis from committed results.** Tables and figures are regenerated from `results/runs/*/results.json` by two short scripts.
-* **A project report** in paper format ([docs/REPORT.md](docs/REPORT.md)): methods, results and discussion.
-
-## Repository layout
-
-| Path | Contents |
-|---|---|
-| `src/kobench/` | data handling, ResNet and ESM models, the DDP-aware training loop, metrics |
-| `scripts/` | data preparation (cleaning, clustering, splits), frozen-ESM probe, a Slurm script (not tested on a cluster) |
-| `configs/` | one YAML file per model |
-| `notebooks/kaggle_run.ipynb` | the runner used on Kaggle; it only launches the scripts |
-| `analysis/` | tables and figures from the run results |
-| `results/` | data and split statistics, the result file of every run, tables, figures |
-| `tests/` | CPU tests |
-| `docs/` | [report](docs/REPORT.md), [code guide](docs/CODE_GUIDE.md), [Kaggle setup](docs/KAGGLE.md) |
-
-The [code guide](docs/CODE_GUIDE.md) describes what each file does.
+Methods, per-class results, confidence intervals and the discussion are in the [report](docs/REPORT.md).
 
 ## Running it
 
@@ -74,13 +58,12 @@ torchrun --standalone --nproc_per_node=2 -m kobench.train --config configs/resne
 torchrun --standalone --nproc_per_node=2 -m kobench.train --config configs/esm_lora.yaml
 python scripts/frozen_probe.py --esm-model esm2_8m --split cluster
 
+# the same training as a Slurm batch job (Tetralith: 1 task, 32 cores, 1x T4)
+sbatch scripts/slurm/train_ddp.sbatch configs/resnet.yaml name=resnet152_cluster
+
 # tables and figures from results/runs/
 python analysis/make_tables.py && python analysis/make_figures.py
 ```
-
-Any setting can be overridden on the command line, for example `split=random epochs=3`. The reported runs were made with the Kaggle notebook, which does the same on a free 2x T4 machine ([setup notes](docs/KAGGLE.md)).
-
-Further details are in the [report](docs/REPORT.md#3-discussion).
 
 ## License
 
