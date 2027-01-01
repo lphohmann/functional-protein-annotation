@@ -6,7 +6,7 @@ I compare a 1D ResNet-152 trained from scratch with the protein language model E
 
 Protein function classifiers are usually evaluated on random train/test splits, which put close relatives of every test protein into the training data. This project measures how much that matters, and what the models can do when it is removed.
 
-This is the second generation of the project. The original ResNet-152 was trained on the Tetralith cluster at the National Supercomputer Centre (NSC) in Linköping, as Slurm batch jobs on its T4 GPU nodes. This version adds the ESM-2 comparison and the leakage-aware evaluation, and replaces fastai with plain PyTorch and an explicit DDP implementation; `scripts/slurm/train_ddp.sbatch` runs that training as a Tetralith job. The four benchmark runs below were all made on Kaggle 2x T4 machines, so every model is compared on identical hardware.
+The original ResNet-152 was trained on the Tetralith cluster at the National Supercomputer Centre (NSC) in Linköping, as Slurm batch jobs on its T4 GPU nodes. This version adds the ESM-2 comparison and the leakage-aware evaluation and an explicit DDP implementation; `scripts/slurm/train_ddp.sbatch` runs that training as a Tetralith job. The four benchmark runs below were all made on Kaggle 2x T4 machines, so every model is compared on identical hardware.
 
 ## Repository layout
 
